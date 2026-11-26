@@ -30,6 +30,7 @@ function App() {
     apiFetch<{ user: UserSession }>("/api/auth/me")
       .then((res) => {
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
+        setUser(res.user);
       })
       .catch(() => {
         clearToken();
@@ -38,6 +39,11 @@ function App() {
       })
       .finally(() => setVerifying(false));
   }, []);
+
+  const handleAuthSuccess = (userSession: UserSession) => {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userSession));
+    setUser(userSession);
+  };
 
   const handleLogout = () => {
     clearToken();
@@ -56,10 +62,10 @@ function App() {
   }
 
   if(!user) {
-    return <AuthScreen onSuccess={handleLogout} />;
+    return <AuthScreen onSuccess={handleAuthSuccess} />;
   }
 
   return <Workspace user={user} onLogout={handleLogout} />;
 }
 
-export default App
+export default App;

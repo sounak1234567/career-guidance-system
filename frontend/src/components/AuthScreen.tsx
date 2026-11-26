@@ -39,7 +39,7 @@ export function AuthScreen({ onSuccess }: Props) {
       );
 
       setToken(res.token);
-      // onSuccess(res.user);
+      onSuccess(res.user);
       console.log(res.user);
     } catch (err: any) {
       console.log(err);
