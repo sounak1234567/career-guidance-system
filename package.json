@@ -7,7 +7,7 @@
     "shared"
   ],
   "scripts": {
-    "dev": "concurrently -k -n backend,frontend -c blue,green \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
+    "dev": "node dev.mjs",
     "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend"
   },
   "dependencies": {

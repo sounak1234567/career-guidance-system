@@ -52,7 +52,7 @@ export function Workspace({ user, onLogout }: Props) {
         setStatusError(null);
         setInput("");
         setMessages((prev) => [...prev, {
-            id: `${Date.now().toString()}k${crypto.randomUUID()}`,
+            id: `${crypto.randomUUID()}`,
             role: "user",
             text: trimmed
         }]);
@@ -60,7 +60,7 @@ export function Workspace({ user, onLogout }: Props) {
 
         try {
             const newMessage: ChatMessage = {
-                id: Date.now().toString(),
+                id: `${crypto.randomUUID()}`,
                 role: "user",
                 text: input.trim()
             };
@@ -113,6 +113,7 @@ export function Workspace({ user, onLogout }: Props) {
             await downloadResumePdf();
         }
         catch (err: any) {
+            console.log(err);
             setStatusError(err.message || "Failed to download PDF");
         }
         finally {

@@ -22,12 +22,13 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
 
 export async function downloadResumePdf(): Promise<void> {
     const token = getToken();
-    const res = await fetch("/api/resume/pdf", {
-        method: "GET",
+    const res = await fetch("api/profile/resume-pdf", {
+        method: "POST",
         headers: {
             ...(token ? { "Authorization": `Bearer ${token}` } : {})
         },
     });
+    console.log(res);
     if(!res.ok) {
         const err = await res.json().catch(() => ({ error: "Failed to download PDF" }));
         throw new Error(err.error || "Failed to download PDF");
@@ -35,6 +36,7 @@ export async function downloadResumePdf(): Promise<void> {
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+    console.log(url);
     link.href = url;
     link.download = "Career_Resume.pdf";
     document.body.appendChild(link);
