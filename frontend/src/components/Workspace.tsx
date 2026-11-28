@@ -45,6 +45,7 @@ export function Workspace({ user, onLogout }: Props) {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, pendingInterrupt]);
     const handleSend = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        const endpoint = "/api/chat";
         e.preventDefault();
         const trimmed = input.trim();
         if (!trimmed || sending || pendingInterrupt) return;
@@ -59,16 +60,26 @@ export function Workspace({ user, onLogout }: Props) {
         setSending(true);
 
         try {
-            const newMessage: ChatMessage = {
-                id: `${crypto.randomUUID()}`,
-                role: "user",
-                text: input.trim()
-            };
-            setMessages((prev) => [...prev, newMessage]);
-            setInput("");
+            const res = await apiFetch<{
+              status: "completed" | "interrupted";
+              reply?: string;
+              interruptPayload?: HitlInterruptPayload;
+            }>(endpoint, {
+              method: "POST",
+              body: JSON.stringify({ message: trimmed })
+            });
+
+            if(res.status === "interrupted" && res.interruptPayload){
+              setPendingInterrupt(res.interruptPayload);
+            }
+            else if(res.reply){
+              setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", text: res.reply! }]);
+              await loadProfile();
+            }
+
         } catch (error) {
             console.error("Error sending message:", error);
-            setStatusError("Failed to send message. Please try again.");
+            setStatusError("Failed to reach agent");
         } finally {
             setSending(false);
         }
@@ -142,7 +153,7 @@ export function Workspace({ user, onLogout }: Props) {
       {/* Main Split Workspace */}
       <div className="grid flex-1 grid-cols-1 overflow-hidden lg:grid-cols-12">
         {/* Left: Chat & Inline HITL Stream (7 cols) */}
-        <section className="flex flex-col border-r border-slate-800 lg:col-span-7">
+        <section className="flex flex-col h-screen border-r border-slate-800 lg:col-span-7">
           <div className="flex-1 space-y-4 overflow-y-auto p-6">
             {messages.map((m) => (
               <div
@@ -211,7 +222,7 @@ export function Workspace({ user, onLogout }: Props) {
         </section>
 
         {/* Right: Long-Term Memory Profile & Resume Export (5 cols) */}
-        <aside className="flex flex-col justify-between overflow-y-auto bg-slate-900/40 p-6 lg:col-span-5">
+        <aside className="flex flex-col h-screen justify-between overflow-y-auto bg-slate-900/40 p-6 lg:col-span-5">
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
